@@ -251,13 +251,13 @@
     sfxBeep(587, 0.09);
 
   if (online) sendJoin();
-else sysLine(已切換到 ${room});
+else sysLine(`已切換到 ${room}`);
 }
 function dial() {
 if (!location.protocol.startsWith("http") || kicked) return;
 clearTimeout(retry);
 const proto = location.protocol === "https:" ? "wss:" : "ws:";
-const ws = new WebSocket(${proto}//${location.host});
+const ws = new WebSocket(`${proto}//${location.host}`);
 ws.onopen = () => {
 sock = ws;
 online = true;
@@ -339,6 +339,6 @@ drawUsers([{ name: $("nick").value, color: $("col").value, tag: "你" }]);
 sysLine("歡迎來到星語微風閣！");
 dial();
 
-
-
-<FollowUp>
+</script>
+</body>
+</html>
