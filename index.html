@@ -4,383 +4,137 @@
 <meta charset="UTF-8">
 <title>★☆ 星語微風閣 2006 懷舊聊天室 ☆★</title>
 <style>
-  * {
-    box-sizing: border-box;
-    font-family: "PMingLiU", "新細明體", "MingLiU", serif;
-    font-size: 13px;
-  }
-  body {
-    margin: 0;
-    padding: 8px;
-    background-color: #003366;
-    background-image: radial-gradient(#004c99 1px, transparent 1px);
-    background-size: 16px 16px;
-    color: #000000;
-  }
-  .window {
-    max-width: 960px;
-    margin: 0 auto;
-    background: #d4d0c8;
-    border: 3px outset #ffffff;
-    padding: 4px;
-  }
-  .titlebar {
-    background: linear-gradient(90deg, #000080, #1084d0);
-    color: #ffffff;
-    font-weight: bold;
-    padding: 4px 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .toolbar {
-    margin-top: 4px;
-    background: #ece9d8;
-    border: 2px inset #808080;
-    padding: 4px 6px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-  }
-  .room-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    align-items: center;
-  }
-  .room-btn.active {
-    background: #316ac5;
-    color: #ffffff;
-    border-style: inset;
-    font-weight: bold;
-  }
-  .player {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    background: #1b2a38;
-    color: #7dff7d;
-    border: 2px inset #808080;
-    padding: 2px 6px;
-  }
-  .player select, .player button {
-    font-size: 12px;
-  }
-  .marquee-box {
-    background: #ffffcc;
-    border: 2px inset #808080;
-    margin-top: 4px;
-    padding: 3px 6px;
-    overflow: hidden;
-    white-space: nowrap;
-    color: #990000;
-  }
-  .marquee-text {
-    display: inline-block;
-    padding-left: 100%;
-    animation: scroll-left 18s linear infinite;
-  }
-  @keyframes scroll-left {
-    0%   { transform: translateX(0); }
-    100% { transform: translateX(-100%); }
-  }
-  .main {
-    display: flex;
-    gap: 4px;
-    margin-top: 4px;
-    height: 395px;
-  }
-  .chat-log {
-    flex: 1;
-    background: #f5f9ff;
-    border: 2px inset #808080;
-    padding: 8px;
-    overflow-y: auto;
-    line-height: 1.65;
-  }
-  .sidebar {
-    width: 205px;
-    background: #ece9d8;
-    border: 2px inset #808080;
-    display: flex;
-    flex-direction: column;
-  }
-  .sidebar-header {
-    background: #336699;
-    color: #ffffff;
-    padding: 4px 6px;
-    font-weight: bold;
-    text-align: center;
-  }
-  .user-list {
-    list-style: none;
-    margin: 0;
-    padding: 6px;
-    overflow-y: auto;
-    flex: 1;
-  }
-  .user-list li {
-    padding: 3px 4px;
-    cursor: pointer;
-    border-bottom: 1px dotted #c0c0c0;
-  }
-  .user-list li:hover {
-    background: #316ac5;
-    color: #ffffff;
-  }
-  .controls {
-    background: #d4d0c8;
-    border: 2px outset #ffffff;
-    margin-top: 4px;
-    padding: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-  }
-  input[type="text"], select {
-    border: 2px inset #808080;
-    background: #ffffff;
-    padding: 2px 4px;
-    font-size: 13px;
-  }
-  button {
-    border: 2px outset #ffffff;
-    background: #d4d0c8;
-    padding: 2px 9px;
-    cursor: pointer;
-  }
-  button:active {
-    border-style: inset;
-  }
-  .msg-line {
-    margin-bottom: 3px;
-    word-break: break-all;
-  }
-  .sys {
-    color: #666666;
-    background: #eef2f7;
-    padding: 1px 4px;
-  }
-  .whisper {
-    background: #fff0f5;
-    border-left: 3px solid #cc3366;
-    padding-left: 5px;
-  }
-  .time {
-    color: #888888;
-    font-size: 12px;
-  }
-  .nick-link {
-    font-weight: bold;
-    text-decoration: underline;
-    cursor: pointer;
-  }
-  .footer {
-    margin-top: 4px;
-    text-align: center;
-    color: #333333;
-    font-size: 12px;
-  }
+  *{box-sizing:border-box;font-family:"PMingLiU","新細明體","MingLiU",serif;font-size:13px}
+  body{margin:0;padding:8px;background:#003366 radial-gradient(#004c99 1px,transparent 1px) 0 0/16px 16px;color:#000}
+  .window{max-width:960px;margin:0 auto;background:#d4d0c8;border:3px outset #fff;padding:4px}
+  .titlebar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:4px 8px;display:flex;justify-content:space-between;align-items:center}
+  .toolbar{margin-top:4px;background:#ece9d8;border:2px inset #808080;padding:4px 6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+  .room-tabs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .room-btn.active{background:#316ac5;color:#fff;border-style:inset;font-weight:bold}
+  .player{display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#1b2a38;color:#7dff7d;border:2px inset #808080;padding:2px 6px}
+  .player select,.player button{font-size:12px}
+  .marquee-box{background:#ffc;border:2px inset #808080;margin-top:4px;padding:3px 6px;overflow:hidden;white-space:nowrap;color:#900}
+  .marquee-text{display:inline-block;padding-left:100%;animation:scroll-left 18s linear infinite}
+  @keyframes scroll-left{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+  .main{display:flex;gap:4px;margin-top:4px;height:395px}
+  .chat-log{flex:1;background:#f5f9ff;border:2px inset #808080;padding:8px;overflow-y:auto;line-height:1.65}
+  .sidebar{width:205px;background:#ece9d8;border:2px inset #808080;display:flex;flex-direction:column}
+  .sidebar-header{background:#369;color:#fff;padding:4px 6px;font-weight:bold;text-align:center}
+  .user-list{list-style:none;margin:0;padding:6px;overflow-y:auto;flex:1}
+  .user-list li{padding:3px 4px;cursor:pointer;border-bottom:1px dotted #c0c0c0}
+  .user-list li:hover{background:#316ac5;color:#fff}
+  .controls{background:#d4d0c8;border:2px outset #fff;margin-top:4px;padding:6px;display:flex;flex-direction:column;gap:5px}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  input[type="text"],select{border:2px inset #808080;background:#fff;padding:2px 4px;font-size:13px}
+  button{border:2px outset #fff;background:#d4d0c8;padding:2px 9px;cursor:pointer}
+  button:active{border-style:inset}
+  .msg-line{margin-bottom:3px;word-break:break-all}
+  .sys{color:#666;background:#eef2f7;padding:1px 4px}
+  .whisper{background:#fff0f5;border-left:3px solid #c36;padding-left:5px}
+  .time{color:#888;font-size:12px}
+  .nick-link{font-weight:bold;text-decoration:underline;cursor:pointer}
+  .footer{margin-top:4px;text-align:center;color:#333;font-size:12px}
 </style>
 </head>
 <body>
-  <div class="window">
-    <div class="titlebar">
-      <span id="roomTitle">★☆ 星語微風閣 :: 綜合哈啦一館 ☆★</span>
-      <span><span id="modeBadge">[單機模式]</span> ｜ <span id="clock">00:00:00</span></span>
-    </div>
-
-    <div class="toolbar">
-      <div class="room-tabs" id="roomTabs">
-        <span>切換房間：</span>
-      </div>
-      <div class="player">
-        <span>BGM：</span>
-        <select id="trackSelect">
-          <option value="0">雨夜玻璃窗 (八音盒)</option>
-          <option value="1">深夜網咖待機曲 (方波)</option>
-          <option value="2">夏夜海邊慢板 (三角波)</option>
-        </select>
-        <button type="button" id="bgmToggle">播放</button>
-        <label><input type="checkbox" id="sfxCheck" checked> 音效</label>
-      </div>
-    </div>
-
-    <div class="marquee-box">
-      <div class="marquee-text">
-        【站長公告】歡迎光臨星語微風閣！支援多人 WebSocket 連線、六間主題與地區房切換、悄悄話嗶聲與標題閃動提醒，右上角還能打開復古合成背景音樂喔 ( ^_^ )y
-      </div>
-    </div>
-
-    <div class="main">
-      <div class="chat-log" id="chatLog"></div>
-      <div class="sidebar">
-        <div class="sidebar-header">線上網友 (<span id="userCount">0</span>)</div>
-        <ul class="user-list" id="userList"></ul>
-      </div>
-    </div>
-
-    <form class="controls" id="chatForm">
-      <div class="row">
-        <label>暱稱：<input type="text" id="myNick" value="☆風中過客☆" size="12" maxlength="14"></label>
-        <label>對象：
-          <select id="targetSelect">
-            <option value="大家">大家</option>
-          </select>
-        </label>
-        <label><input type="checkbox" id="whisperCheck"> 悄悄話</label>
-        <label>動作：
-          <select id="actionSelect">
-            <option value="說">說</option>
-            <option value="微笑地對">微笑地對</option>
-            <option value="大喊">大喊</option>
-            <option value="戳了戳">戳了戳</option>
-            <option value="遞了杯珍奶給">遞了杯珍奶給</option>
-          </select>
-        </label>
-        <label>字色：
-          <select id="colorSelect">
-            <option value="#0000cc">深藍</option>
-            <option value="#cc0000">大紅</option>
-            <option value="#006600">墨綠</option>
-            <option value="#660099">紫羅蘭</option>
-            <option value="#cc6600">橘褐</option>
-            <option value="#000000">純黑</option>
-          </select>
-        </label>
-      </div>
-      <div class="row">
-        <input type="text" id="msgInput" placeholder="輸入訊息後按 Enter 送出..." style="flex:1;" maxlength="200" autocomplete="off">
-        <button type="submit">送出發言</button>
-        <button type="button" id="clearBtn">清除畫面</button>
-      </div>
-      <div class="row">
-        <span>快速表情：</span>
-        <button type="button" class="emo">XD</button>
-        <button type="button" class="emo">Orz</button>
-        <button type="button" class="emo">(=^.^=)</button>
-        <button type="button" class="emo">T_T</button>
-        <button type="button" class="emo">881</button>
-        <button type="button" class="emo">安安</button>
-      </div>
-    </form>
-
-    <div class="footer">
-      Best viewed with Internet Explorer 6.0 at 1024x768 ｜ 啟動 server.js 自動升級多人即時連線
+<div class="window">
+  <div class="titlebar">
+    <span id="roomTitle">★☆ 星語微風閣 :: 綜合哈啦一館 ☆★</span>
+    <span><span id="modeBadge">[單機模式]</span> ｜ <span id="clock">00:00:00</span></span>
+  </div>
+  <div class="toolbar">
+    <div class="room-tabs" id="roomTabs"><span>切換房間：</span></div>
+    <div class="player">
+      <span>BGM：</span>
+      <select id="trackSelect">
+        <option value="0">雨夜玻璃窗 (八音盒)</option>
+        <option value="1">深夜網咖待機曲 (方波)</option>
+        <option value="2">夏夜海邊慢板 (三角波)</option>
+      </select>
+      <button type="button" id="bgmToggle">播放</button>
+      <label><input type="checkbox" id="sfxCheck" checked> 音效</label>
     </div>
   </div>
-
+  <div class="marquee-box"><div class="marquee-text">【站長公告】歡迎光臨星語微風閣！支援多人 WebSocket 連線、六間主題與地區房切換、悄悄話嗶聲與標題閃動提醒，右上角還能打開復古合成背景音樂喔 ( ^_^ )y</div></div>
+  <div class="main">
+    <div class="chat-log" id="chatLog"></div>
+    <div class="sidebar">
+      <div class="sidebar-header">線上網友 (<span id="userCount">0</span>)</div>
+      <ul class="user-list" id="userList"></ul>
+    </div>
+  </div>
+  <form class="controls" id="chatForm">
+    <div class="row">
+      <label>暱稱：<input type="text" id="myNick" value="☆風中過客☆" size="12" maxlength="14"></label>
+      <label>對象：<select id="targetSelect"><option value="大家">大家</option></select></label>
+      <label><input type="checkbox" id="whisperCheck"> 悄悄話</label>
+      <label>動作：<select id="actionSelect">
+        <option value="說">說</option>
+        <option value="微笑地對">微笑地對</option>
+        <option value="大喊">大喊</option>
+        <option value="戳了戳">戳了戳</option>
+        <option value="遞了杯珍奶給">遞了杯珍奶給</option>
+      </select></label>
+      <label>字色：<select id="colorSelect">
+        <option value="#0000cc">深藍</option>
+        <option value="#cc0000">大紅</option>
+        <option value="#006600">墨綠</option>
+        <option value="#660099">紫羅蘭</option>
+        <option value="#cc6600">橘褐</option>
+        <option value="#000000">純黑</option>
+      </select></label>
+    </div>
+    <div class="row">
+      <input type="text" id="msgInput" placeholder="輸入訊息後按 Enter 送出..." style="flex:1;" maxlength="200" autocomplete="off">
+      <button type="submit">送出發言</button>
+      <button type="button" id="clearBtn">清除畫面</button>
+    </div>
+    <div class="row">
+      <span>快速表情：</span>
+      <button type="button" class="emo">XD</button>
+      <button type="button" class="emo">Orz</button>
+      <button type="button" class="emo">(=^.^=)</button>
+      <button type="button" class="emo">T_T</button>
+      <button type="button" class="emo">881</button>
+      <button type="button" class="emo">安安</button>
+    </div>
+  </form>
+  <div class="footer">Best viewed with Internet Explorer 6.0 at 1024x768 ｜ 啟動 server.js 自動升級多人即時連線</div>
+</div>
 <script>
-  const ROOMS = ["綜合哈啦一館", "夜貓聽歌房", "北部人", "南部人", "中部人", "東部人"];
-  const BASE_TITLE = "★☆ 星語微風閣 2006 懷舊聊天室 ☆★";
-
-  const chatLog = document.getElementById("chatLog");
-  const roomTabs = document.getElementById("roomTabs");
-  const roomTitle = document.getElementById("roomTitle");
-  const modeBadge = document.getElementById("modeBadge");
-  const userList = document.getElementById("userList");
-  const userCount = document.getElementById("userCount");
-  const targetSelect = document.getElementById("targetSelect");
-  const myNickInput = document.getElementById("myNick");
-  const actionSelect = document.getElementById("actionSelect");
-  const colorSelect = document.getElementById("colorSelect");
-  const whisperCheck = document.getElementById("whisperCheck");
-  const msgInput = document.getElementById("msgInput");
-  const clockEl = document.getElementById("clock");
-  const sfxCheck = document.getElementById("sfxCheck");
-  const trackSelect = document.getElementById("trackSelect");
-  const bgmToggle = document.getElementById("bgmToggle");
-
-  let currentRoom = ROOMS[0];
-  let ws = null;
-  let onlineMode = false;
-  let myId = "local-me";
-  let flashTimer = null;
-  let audioCtx = null;
-  let bgmTimer = null;
-  let bgmStep = 0;
-
-  const botsByRoom = {
-    "綜合哈啦一館": [
-      { name: "♂寂寞男孩♂", color: "#0055aa", tag: "男" },
-      { name: "°o.甜心草莓.o°", color: "#cc0066", tag: "女" },
-      { name: "[值班室長]小宇", color: "#990000", tag: "管" }
-    ],
-    "夜貓聽歌房": [
-      { name: "DJ_阿哲", color: "#660099", tag: "DJ" },
-      { name: "失眠的貓", color: "#006666", tag: "女" }
-    ],
-    "北部人": [
-      { name: "板橋夜未眠", color: "#0055aa", tag: "北" },
-      { name: "淡水看夕陽", color: "#cc0066", tag: "北" }
-    ],
-    "南部人": [
-      { name: "港都吹海風", color: "#cc6600", tag: "南" },
-      { name: "府城宵夜團", color: "#006633", tag: "南" }
-    ],
-    "中部人": [
-      { name: "一中街逛逛", color: "#660099", tag: "中" },
-      { name: "逢甲買雞排", color: "#990000", tag: "中" }
-    ],
-    "東部人": [
-      { name: "七星潭聽浪", color: "#006666", tag: "東" },
-      { name: "花東慢旅人", color: "#0055aa", tag: "東" }
-    ]
-  };
-
-  const botLinesByRoom = {
-    "綜合哈啦一館": [
-      "安安，幾歲住哪？",
-      "有人有推薦的部落格背景音樂嗎？",
-      "剛剛即時通訊又斷線了 Orz"
-    ],
-    "夜貓聽歌房": [
-      "這首八音盒旋律好催眠喔 (=^.^=)",
-      "點播一首下雨天最適合聽的慢歌～",
-      "半夜戴耳機聽歌最有感覺了"
-    ],
-    "北部人": [
-      "安安，今天台北又飄毛毛雨了 Orz",
-      "等一下要去西門町晃晃嗎？"
-    ],
-    "南部人": [
-      "安安～晚上騎車吹風超舒服！",
-      "宵夜要吃鍋燒意麵還是鹹酥雞 XD"
-    ],
-    "中部人": [
-      "台中今晚天氣超好，有人在一中附近嗎？",
-      "剛買完一杯珍珠奶茶 (=^.^=)"
-    ],
-    "東部人": [
-      "晚上看星星超清楚的～",
-      "安安，花蓮台東的朋友都在嗎？"
-    ]
-  };
-
-  function ensureAudio() {
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
-    }
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
-    return audioCtx;
-  }
-
-  function playTone(freq, duration, type = "sine", volume = 0.06, delay = 0) {
-    if (!sfxCheck.checked) return;
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
+const ROOMS=["綜合哈啦一館","夜貓聽歌房","北部人","南部人","中部人","東部人"];
+const BASE_TITLE="★☆ 星語微風閣 2006 懷舊聊天室 ☆★";
+const chatLog=document.getElementById("chatLog"),roomTabs=document.getElementById("roomTabs"),roomTitle=document.getElementById("roomTitle"),modeBadge=document.getElementById("modeBadge"),userList=document.getElementById("userList"),userCount=document.getElementById("userCount"),targetSelect=document.getElementById("targetSelect"),myNickInput=document.getElementById("myNick"),actionSelect=document.getElementById("actionSelect"),colorSelect=document.getElementById("colorSelect"),whisperCheck=document.getElementById("whisperCheck"),msgInput=document.getElementById("msgInput"),clockEl=document.getElementById("clock"),sfxCheck=document.getElementById("sfxCheck"),trackSelect=document.getElementById("trackSelect"),bgmToggle=document.getElementById("bgmToggle");
+let currentRoom=ROOMS[0],ws=null,onlineMode=false,myId="local-me",flashTimer=null,audioCtx=null,bgmTimer=null,bgmStep=0;
+const botsByRoom={"綜合哈啦一館":[{name:"♂寂寞男孩♂",color:"#0055aa",tag:"男"},{name:"°o.甜心草莓.o°",color:"#cc0066",tag:"女"},{name:"[值班室長]小宇",color:"#990000",tag:"管"}],"夜貓聽歌房":[{name:"DJ_阿哲",color:"#660099",tag:"DJ"},{name:"失眠的貓",color:"#006666",tag:"女"}],"北部人":[{name:"板橋夜未眠",color:"#0055aa",tag:"北"},{name:"淡水看夕陽",color:"#cc0066",tag:"北"}],"南部人":[{name:"港都吹海風",color:"#cc6600",tag:"南"},{name:"府城宵夜團",color:"#006633",tag:"南"}],"中部人":[{name:"一中街逛逛",color:"#660099",tag:"中"},{name:"逢甲買雞排",color:"#990000",tag:"中"}],"東部人":[{name:"七星潭聽浪",color:"#006666",tag:"東"},{name:"花東慢旅人",color:"#0055aa",tag:"東"}]};
+const botLinesByRoom={"綜合哈啦一館":["安安，幾歲住哪？","有人有推薦的部落格背景音樂嗎？","剛剛即時通訊又斷線了 Orz"],"夜貓聽歌房":["這首八音盒旋律好催眠喔 (=^.^=)","點播一首下雨天最適合聽的慢歌～","半夜戴耳機聽歌最有感覺了"],"北部人":["安安，今天台北又飄毛毛雨了 Orz","等一下要去西門町晃晃嗎？"],"南部人":["安安～晚上騎車吹風超舒服！","宵夜要吃鍋燒意麵還是鹹酥雞 XD"],"中部人":["台中今晚天氣超好，有人在一中附近嗎？","剛買完一杯珍珠奶茶 (=^.^=)"],"東部人":["晚上看星星超清楚的～","安安，花蓮台東的朋友都在嗎？"]};
+function ensureAudio(){if(!audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(C)audioCtx=new C()}if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();return audioCtx}
+function playTone(f,d,t="sine",v=0.06,dl=0){if(!sfxCheck.checked)return;const c=ensureAudio();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime+dl);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+dl+d);o.connect(g);g.connect(c.destination);o.start(c.currentTime+dl);o.stop(c.currentTime+dl+d)}
+function playWhisperSfx(){playTone(880,0.09,"square",0.04,0);playTone(1174.66,0.14,"square",0.04,0.1)}
+function playJoinSfx(){playTone(523.25,0.08,"triangle",0.04,0);playTone(659.25,0.1,"triangle",0.04,0.08)}
+const tracks=[{type:"sine",tempo:340,notes:[523,659,784,659,587,698,880,698,494,587,784,587,523,659,784,1046]},{type:"square",tempo:240,notes:[330,330,392,440,392,330,294,262,294,330,392,330,294,294,262,0]},{type:"triangle",tempo:420,notes:[392,494,587,659,587,494,440,392,330,392,494,587,494,440,392,0]}];
+function stopBgm(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}bgmToggle.textContent="播放"}
+function startBgm(){stopBgm();const c=ensureAudio();if(!c)return;const tr=tracks[Number(trackSelect.value)]||tracks[0];bgmStep=0;bgmToggle.textContent="停止";bgmTimer=setInterval(()=>{const f=tr.notes[bgmStep%tr.notes.length];bgmStep++;if(!f)return;const o=c.createOscillator(),g=c.createGain();o.type=tr.type;o.frequency.value=f;g.gain.setValueAtTime(0.025,c.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+tr.tempo/1000);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+tr.tempo/1000)},tr.tempo)}
+bgmToggle.addEventListener("click",()=>bgmTimer?stopBgm():startBgm());
+trackSelect.addEventListener("change",()=>{if(bgmTimer)startBgm()});
+function startTitleFlash(l){if(flashTimer)return;let f=false;flashTimer=setInterval(()=>{f=!f;document.title=f?l:BASE_TITLE},650)}
+window.addEventListener("focus",()=>{if(flashTimer){clearInterval(flashTimer);flashTimer=null;document.title=BASE_TITLE}});
+function nowTime(){return new Date().toTimeString().slice(0,8)}
+clockEl.textContent=nowTime();setInterval(()=>clockEl.textContent=nowTime(),1000);
+function addSystem(t){const d=document.createElement("div");d.className="msg-line sys";d.textContent=`【系統 ${nowTime()}】${t}`;chatLog.appendChild(d);chatLog.scrollTop=chatLog.scrollHeight}
+function setTarget(n){targetSelect.value=n;msgInput.focus()}
+function addMessage({sender,senderColor,target,action,text,textColor,isWhisper}){const d=document.createElement("div");d.className="msg-line"+(isWhisper?" whisper":"");const ts=document.createElement("span");ts.className="time";ts.textContent=`[${nowTime()}] `;const ss=document.createElement("span");ss.className="nick-link";ss.style.color=senderColor;ss.textContent=sender;ss.onclick=()=>setTarget(sender);const mid=document.createTextNode(isWhisper?` 悄悄地${action} ${target}：`:` ${action} ${target}：`);const bs=document.createElement("span");bs.style.color=textColor;bs.textContent=text;d.appendChild(ts);d.appendChild(ss);d.appendChild(mid);d.appendChild(bs);chatLog.appendChild(d);chatLog.scrollTop=chatLog.scrollHeight;const me=myNickInput.value.trim()||"星光旅人";if(isWhisper&&sender!==me){playWhisperSfx();startTitleFlash("【新悄悄話！】星語微風閣")}else if(document.hidden&&sender!==me){startTitleFlash("【有新訊息】星語微風閣")}}
+function renderUserList(users){const me=myNickInput.value.trim()||"星光旅人";userCount.textContent=users.length;userList.innerHTML="";const prev=targetSelect.value;targetSelect.innerHTML='<option value="大家">大家</option>';users.forEach(u=>{const li=document.createElement("li");li.style.color=u.color||"#0000cc";li.textContent=`[${u.tag||"友"}] ${u.name}`;li.onclick=()=>setTarget(u.name);userList.appendChild(li);if(u.name!==me){const o=document.createElement("option");o.value=u.name;o.textContent=u.name;targetSelect.appendChild(o)}});if([...targetSelect.options].some(o=>o.value===prev))targetSelect.value=prev}
+function renderLocalUsers(){const me=myNickInput.value.trim()||"星光旅人";renderUserList([{id:myId,name:me,color:colorSelect.value,tag:"你"},...(botsByRoom[currentRoom]||[])])}
+function renderRoomButtons(){roomTabs.innerHTML="<span>切換房間：</span>";ROOMS.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="room-btn"+(r===currentRoom?" active":"");b.textContent=r;b.onclick=()=>switchRoom(r);roomTabs.appendChild(b)})}
+function switchRoom(r){if(r===currentRoom)return;currentRoom=r;roomTitle.textContent=`★☆ 星語微風閣 :: ${currentRoom} ☆★`;chatLog.innerHTML="";renderRoomButtons();playJoinSfx();if(onlineMode&&ws&&ws.readyState===1){ws.send(JSON.stringify({type:"join",room:currentRoom,name:myNickInput.value.trim()||"星光旅人",color:colorSelect.value}))}else{renderLocalUsers();addSystem(`已切換至「${currentRoom}」。`)}}
+function connectWebSocket(){if(location.protocol!=="http:"&&location.protocol!=="https:")return;const p=location.protocol==="https:"?"wss:":"ws:",s=new WebSocket(`${p}//${location.host}`);s.addEventListener("open",()=>{ws=s;onlineMode=true;modeBadge.textContent="[多人連線中]";ws.send(JSON.stringify({type:"join",room:currentRoom,name:myNickInput.value.trim()||"星光旅人",color:colorSelect.value}))});s.addEventListener("message",e=>{const d=JSON.parse(e.data);if(d.type==="welcome")myId=d.id;else if(d.type==="users")renderUserList(d.users);else if(d.type==="system"){addSystem(d.text);playJoinSfx()}else if(d.type==="chat")addMessage(d)});s.addEventListener("close",()=>{if(onlineMode){onlineMode=false;modeBadge.textContent="[已斷線／單機模式]";renderLocalUsers();addSystem("與伺服器中斷連線，已自動切回單機模式。")}});s.addEventListener("error",()=>s.close())}
+document.getElementById("chatForm").addEventListener("submit",e=>{e.preventDefault();const text=msgInput.value.trim();if(!text)return;const sender=myNickInput.value.trim()||"星光旅人",target=targetSelect.value,isWhisper=whisperCheck.checked&&target!=="大家",action=actionSelect.value,textColor=colorSelect.value;msgInput.value="";if(onlineMode&&ws&&ws.readyState===1){ws.send(JSON.stringify({type:"chat",target,action,text,textColor,isWhisper}));return}addMessage({sender,senderColor:textColor,target,action,text,textColor,isWhisper});renderLocalUsers();const rb=botsByRoom[currentRoom]||[],m=rb.find(b=>b.name===target);if(m||text.includes("安安")){const rep=m||rb[Math.floor(Math.random()*rb.length)];if(!rep)return;setTimeout(()=>{const rt=text.includes("安安")?`${sender} 安安呀！剛進 ${currentRoom} 嗎？`:`收到～${isWhisper?"悄悄話我看到了 (小聲)":"剛剛好久沒看到你上線！"}`;addMessage({sender:rep.name,senderColor:rep.color,target:sender,action:"微笑地對",text:rt,textColor:rep.color,isWhisper})},900)}});
+document.getElementById("clearBtn").addEventListener("click",()=>{chatLog.innerHTML="";addSystem("畫面已清除。")});
+document.querySelectorAll(".emo").forEach(b=>b.addEventListener("click",()=>{msgInput.value+=(msgInput.value?" ":"")+b.textContent;msgInput.focus()}));
+myNickInput.addEventListener("change",()=>{const n=myNickInput.value.trim()||"星光旅人";if(onlineMode&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"join",room:currentRoom,name:n,color:colorSelect.value}));else{renderLocalUsers();addSystem(`你已將暱稱變更為「${n}」。`)}});
+renderRoomButtons();renderLocalUsers();addSystem(`歡迎「${myNickInput.value}」進入 ${currentRoom}！`);connectWebSocket();
+setInterval(()=>{if(onlineMode)return;const rb=botsByRoom[currentRoom]||[],ls=botLinesByRoom[currentRoom]||[];if(!rb.length||!ls.length)return;const b=rb[Math.floor(Math.random()*rb.length)],l=ls[Math.floor(Math.random()*ls.length)];addMessage({sender:b.name,senderColor:b.color,target:"大家",action:"說",text:l,textColor:b.color,isWhisper:false})},16000);
+</script>
+</body>
+</html>
