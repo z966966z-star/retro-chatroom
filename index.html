@@ -1,372 +1,251 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的精緻音樂播放器</title>
-    <style>
-        :root {
-            --bg-color: #0f172a;
-            --card-bg: rgba(30, 41, 59, 0.7);
-            --primary-color: #ec4899;
-            --secondary-color: #8b5cf6;
-            --text-color: #f8fafc;
-            --text-muted: #94a3b8;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, var(--bg-color), #1e1b4b);
-            color: var(--text-color);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .player-container {
-            width: 100%;
-            max-width: 450px;
-            background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 24px;
-            padding: 25px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .header {
-            text-align: center;
-            font-size: 1.25rem;
-            font-weight: 600;
-            letter-spacing: 1px;
-            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .album-art {
-            width: 100%;
-            aspect-ratio: 1/1;
-            border-radius: 16px;
-            overflow: hidden;
-            position: relative;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-        }
-
-        .album-art img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s ease;
-        }
-
-        .player-container.playing .album-art img {
-            transform: scale(1.05);
-        }
-
-        .track-info {
-            text-align: center;
-        }
-
-        .track-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        .track-artist {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        .progress-container {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.1);
-            height: 6px;
-            border-radius: 3px;
-            cursor: pointer;
-            overflow: hidden;
-        }
-
-        .progress-bar {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
-            border-radius: 3px;
-            transition: width 0.1s linear;
-        }
-
-        .time-info {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-top: -10px;
-        }
-
-        .controls {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .btn {
-            background: none;
-            border: none;
-            color: var(--text-color);
-            cursor: pointer;
-            font-size: 1.2rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.2s, color 0.2s;
-        }
-
-        .btn:hover {
-            color: var(--primary-color);
-            transform: scale(1.1);
-        }
-
-        .btn-play {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            font-size: 1.5rem;
-            box-shadow: 0 5px 15px rgba(236, 72, 153, 0.4);
-        }
-
-        .btn-play:hover {
-            transform: scale(1.05);
-            color: white;
-        }
-
-        .playlist {
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 12px;
-            max-height: 180px;
-            overflow-y: auto;
-            padding: 10px;
-        }
-
-        .playlist-item {
-            display: flex;
-            align-items: center;
-            padding: 8px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background 0.2s;
-            font-size: 0.9rem;
-            margin-bottom: 4px;
-        }
-
-        .playlist-item:hover {
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .playlist-item.active {
-            background: rgba(236, 72, 153, 0.2);
-            color: var(--primary-color);
-            font-weight: 600;
-        }
-
-        .playlist-item .song-duration {
-            margin-left: auto;
-            color: var(--text-muted);
-            font-size: 0.8rem;
-        }
-
-        /* Scrollbar美化 */
-        .playlist::-webkit-scrollbar {
-            width: 5px;
-        }
-        .playlist::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 5.px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>★☆ 星語微風閣 ☆★</title>
+<style>
+  *{box-sizing:border-box;font-family:"PMingLiU","新細明體",serif;font-size:13px}
+  body{margin:0;padding:10px;background:linear-gradient(160deg,#0b2545,#1b4965 55%,#274c77);min-height:100vh;color:#111}
+  .win{max-width:980px;margin:auto;background:#dce3ec;border:3px outset #fff;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:5px}
+  .bar{background:linear-gradient(90deg,#0a2463,#1e6091,#3a86ff);color:#fff;font-weight:bold;padding:6px 10px;display:flex;justify-content:space-between;align-items:center}
+  .top,.ctl{margin-top:5px;background:#eef3f9;border:2px inset #8c9bae;padding:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .top{justify-content:space-between}
+  #tabs{display:flex;flex-wrap:wrap;gap:4px}
+  .bgm{display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:#102542;color:#8ef6a0;border:2px inset #6c7a89;padding:3px 6px}
+  .act{background:linear-gradient(180deg,#4a90e2,#1d5fa7);color:#fff;font-weight:bold;border-style:inset}
+  .mq{background:linear-gradient(90deg,#fffbe6,#fff3bf,#fffbe6);border:2px inset #b0a160;margin-top:5px;padding:4px 6px;overflow:hidden;white-space:nowrap;color:#8a1c1c}
+  #mqTxt{display:inline-block;padding-left:100%;animation:mv 18s linear infinite}
+  @keyframes mv{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  .mid{display:flex;gap:5px;margin-top:5px;height:400px}
+  #log{flex:1;background:linear-gradient(180deg,#f8fbff,#eef5fc);border:2px inset #8c9bae;padding:9px;overflow-y:auto;line-height:1.7}
+  .side{width:210px;background:#edf2f8;border:2px inset #8c9bae;overflow-y:auto;padding:5px}
+  .side h4{margin:0 0 5px;background:linear-gradient(90deg,#274c77,#457b9d);color:#fff;padding:4px;text-align:center}
+  #ul{list-style:none;margin:0;padding:0}
+  #ul li{padding:4px;border-bottom:1px dotted #9aa8b8;cursor:pointer}
+  #ul li:hover{background:#2c6fb8;color:#fff}
+  .sys{color:#4a5568;background:#e4ecf5;padding:1px 5px;margin:2px 0}
+  .wh{background:#fff0f6;border-left:3px solid #d6336c;padding-left:5px}
+  button{border:2px outset #fff;background:linear-gradient(180deg,#f4f6f9,#d3dbe5);padding:2px 9px;cursor:pointer}
+  button:active{border-style:inset}
+  input,select{border:2px inset #8c9bae;background:#fff;padding:2px 5px}
+  @media(max-width:720px){.mid{flex-direction:column;height:440px}.side{width:100%;height:110px}}
+</style>
 </head>
 <body>
-
-    <div class="player-container" id="playerContainer">
-        <div class="header">NOW PLAYING</div>
-
-        <div class="album-art">
-            <img id="albumArt" src="" alt="Album Art">
-        </div>
-
-        <div class="track-info">
-            <div class="track-title" id="trackTitle">載入中...</div>
-            <div class="track-artist" id="trackArtist">未知歌手</div>
-        </div>
-
-        <div class="progress-container" id="progressContainer">
-            <div class="progress-bar" id="progressBar"></div>
-        </div>
-        <div class="time-info">
-            <span id="currentTime">00:00</span>
-            <span id="duration">00:00</span>
-        </div>
-
-        <div class="controls">
-            <button class="btn" id="prevBtn" title="上一首">⏮</button>
-            <button class="btn btn-play" id="playBtn" title="播放/暫停">▶</button>
-            <button class="btn" id="nextBtn" title="下一首">⏭</button>
-        </div>
-
-        <div class="playlist" id="playlist">
-            <!-- 播放清單由 JS 動態生成 -->
-        </div>
+<div class="win">
+  <div class="bar">
+    <span id="rTitle">★☆ 星語微風閣 :: 綜合哈啦一館 ☆★</span>
+    <span><span id="badge">[單機模式]</span> ｜ <span id="clk">00:00:00</span></span>
+  </div>
+  <div class="top">
+    <div id="tabs"></div>
+    <div class="bgm">
+      <span>BGM：</span>
+      <select id="trk">
+        <option value="0">1. 雨夜玻璃窗 (八音盒)</option>
+        <option value="1">2. 深夜網咖待機曲 (方波)</option>
+        <option value="2">3. 夏夜海邊慢板 (三角波)</option>
+        <option value="3">4. 星光許願池 (八音盒)</option>
+        <option value="4">5. 放學後的單車道 (三角波)</option>
+        <option value="5">6. 紅白機冒險關卡 (方波)</option>
+        <option value="6">7. 凌晨兩點便利商店 (鋸齒波)</option>
+        <option value="7">8. 畢業紀念冊 (八音盒)</option>
+      </select>
+      <button type="button" id="bgmBtn">播放</button>
+      <label><input type="checkbox" id="sfx" checked>音效</label>
     </div>
+  </div>
+  <div class="mq"><div id="mqTxt">歡迎光臨星語微風閣！</div></div>
+  <div class="mid">
+    <div id="log"></div>
+    <div class="side"><h4>線上網友 (<span id="cnt">0</span>)</h4><ul id="ul"></ul></div>
+  </div>
+  <form class="ctl" id="frm">
+    <input id="nick" value="微風旅人" size="10" maxlength="14">
+    <select id="to"><option value="大家">大家</option></select>
+    <label><input type="checkbox" id="wh">悄悄話</label>
+    <select id="act"><option>說</option><option>笑著對</option><option>大喊</option><option>遞茶給</option></select>
+    <select id="col">
+      <option value="#0033aa">深藍</option>
+      <option value="#c92a2a">緋紅</option>
+      <option value="#1b6b3a">森綠</option>
+      <option value="#6741d9">紫羅蘭</option>
+      <option value="#111111">純黑</option>
+    </select>
+    <input id="msg" placeholder="輸入訊息後按 Enter 送出..." style="flex:1;min-width:160px" maxlength="200" autocomplete="off">
+    <button type="submit">送出</button>
+    <button type="button" id="clr">清除</button>
+    <button type="button" class="em">XD</button>
+    <button type="button" class="em">Orz</button>
+    <button type="button" class="em">安安</button>
+  </form>
+</div>
+<script>
+  const ROOMS = ["綜合哈啦一館", "夜貓聽歌房", "北部人", "南部人", "中部人", "東部人"];
+  const $ = (id) => document.getElementById(id);
+  const baseTitle = document.title;
+  let room = ROOMS[0], sock = null, online = false, counts = {}, retry = null, kicked = false;
+  let flash = null, ac = null, bgm = null, step = 0;
 
-    <audio id="audioSource"></audio>
+  const tm = () => new Date().toTimeString().slice(0, 8);
+  setInterval(() => { $("clk").textContent = tm(); }, 1000);
+  $("clk").textContent = tm();
 
-    <script>
-        const songs = [
-            {
-                title: "Lofi Study",
-                artist: "Fayrez",
-                src: "https://pixabay.com",
-                cover: "https://unsplash.com"
-            },
-            {
-                title: "Chill Abstract Intention",
-                artist: "Coma-Media",
-                src: "https://pixabay.com",
-                cover: "https://unsplash.com"
-            },
-            {
-                title: "In The Forest",
-                artist: "Lesfm",
-                src: "https://pixabay.com",
-                cover: "https://unsplash.com"
-            },
-            {
-                title: "Good Night",
-                artist: "Fayrez",
-                src: "https://pixabay.com",
-                cover: "https://unsplash.com"
-            }
-        ];
+  const ctx = () => {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    return ac;
+  };
+  function beep(f, d, t = "triangle", vol = 0.04) {
+    if (!f) return;
+    const c = ctx(), o = c.createOscillator(), g = c.createGain();
+    o.type = t;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(vol, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + d);
+    o.connect(g);
+    g.connect(c.destination);
+    o.start();
+    o.stop(c.currentTime + d);
+  }
+  const sfxBeep = (f, d, t = "triangle") => {
+    if ($("sfx").checked) beep(f, d, t, 0.04);
+  };
 
-        let currentSongIndex = 0;
-        const audio = document.getElementById('audioSource');
-        const playBtn = document.getElementById('playBtn');
-        const prevBtn = document.getElementById('prevBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const trackTitle = document.getElementById('trackTitle');
-        const trackArtist = document.getElementById('trackArtist');
-        const albumArt = document.getElementById('albumArt');
-        const progressBar = document.getElementById('progressBar');
-        const progressContainer = document.getElementById('progressContainer');
-        const currentTimeEl = document.getElementById('currentTime');
-        const durationEl = document.getElementById('duration');
-        const playlistEl = document.getElementById('playlist');
-        const playerContainer = document.getElementById('playerContainer');
+  const seqs = [
+    ["sine", 340, [523, 659, 784, 659, 587, 698, 880, 698, 494, 587, 784, 587, 523, 659, 784, 1046]],
+    ["square", 240, [330, 392, 440, 392, 294, 262, 294, 330, 392, 440, 523, 440, 392, 330, 294, 0]],
+    ["triangle", 400, [392, 494, 587, 659, 587, 494, 440, 392, 330, 392, 494, 587, 494, 440, 392, 0]],
+    ["sine", 360, [659, 784, 988, 784, 698, 880, 1046, 880, 587, 784, 988, 784, 659, 0, 523, 0]],
+    ["triangle", 300, [523, 523, 587, 659, 523, 659, 587, 0, 523, 523, 587, 659, 523, 494, 392, 0]],
+    ["square", 190, [262, 330, 392, 523, 392, 330, 294, 349, 440, 587, 440, 349, 330, 392, 494, 523]],
+    ["sawtooth", 380, [220, 262, 330, 392, 330, 262, 247, 294, 349, 440, 349, 294, 262, 330, 392, 0]],
+    ["sine", 430, [523, 494, 440, 392, 349, 392, 440, 523, 587, 523, 494, 440, 392, 0, 523, 0]]
+  ];
+  function stopBgm() {
+    clearInterval(bgm);
+    bgm = null;
+    $("bgmBtn").textContent = "播放";
+  }
+  function playBgm() {
+    stopBgm();
+    const [tp, ms, arr] = seqs[Number($("trk").value)] || seqs[0];
+    const vol = tp === "sawtooth" || tp === "square" ? 0.02 : 0.032;
+    step = 0;
+    $("bgmBtn").textContent = "停止";
+    bgm = setInterval(() => beep(arr[step++ % arr.length], ms / 1000, tp, vol), ms);
+  }
+  $("bgmBtn").onclick = () => (bgm ? stopBgm() : playBgm());
+  $("trk").onchange = () => {
+    if (bgm) playBgm();
+  };
 
-        function loadSong(song) {
-            trackTitle.textContent = song.title;
-            trackArtist.textContent = song.artist;
-            audio.src = song.src;
-            albumArt.src = song.cover;
-            updatePlaylistUI();
-        }
+  function alertTab(txt) {
+    if (flash) return;
+    let on = false;
+    flash = setInterval(() => {
+      document.title = (on = !on) ? txt : baseTitle;
+    }, 650);
+  }
+  onfocus = () => {
+    clearInterval(flash);
+    flash = null;
+    document.title = baseTitle;
+  };
 
-        function playSong() {
-            playerContainer.classList.add('playing');
-            playBtn.textContent = '⏸';
-            audio.play();
-        }
+  function sysLine(t) {
+    const d = document.createElement("div");
+    d.className = "sys";
+    d.textContent = `[系統 ${tm()}] ${t}`;
+    $("log").appendChild(d);
+    $("log").scrollTop = $("log").scrollHeight;
+  }
 
-        function pauseSong() {
-            playerContainer.classList.remove('playing');
-            playBtn.textContent = '▶';
-            audio.pause();
-        }
+  function chatLine(m) {
+    const d = document.createElement("div");
+    if (m.isWhisper) d.className = "wh";
+    const s = document.createElement("b");
+    s.style.color = m.senderColor || "#0033aa";
+    s.textContent = m.sender;
+    s.style.cursor = "pointer";
+    s.onclick = () => {
+      $("to").value = m.sender;
+      $("msg").focus();
+    };
+    const body = document.createElement("span");
+    body.style.color = m.textColor || "#111111";
+    body.textContent = m.text;
+    d.append(
+      `[${tm()}] `,
+      s,
+      m.isWhisper ? ` 悄悄${m.action} ${m.target}：` : ` ${m.action} ${m.target}：`,
+      body
+    );
+    $("log").appendChild(d);
+    $("log").scrollTop = $("log").scrollHeight;
+    const me = $("nick").value.trim() || "微風旅人";
+    if (m.isWhisper && m.sender !== me) {
+      sfxBeep(920, 0.14, "square");
+      alertTab("新悄悄話");
+    } else if (document.hidden && m.sender !== me) {
+      alertTab("有新訊息");
+    }
+  }
 
-        function prevSong() {
-            currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
-            loadSong(songs[currentSongIndex]);
-            playSong();
-        }
+  function drawTabs() {
+    $("tabs").innerHTML = "";
+    ROOMS.forEach((r) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = r === room ? "act" : "";
+      b.textContent = `${r} (${counts[r] || 0})`;
+      b.onclick = () => goRoom(r);
+      $("tabs").appendChild(b);
+    });
+  }
 
-        function nextSong() {
-            currentSongIndex = (currentSongIndex + 1) % songs.length;
-            loadSong(songs[currentSongIndex]);
-            playSong();
-        }
+  function drawUsers(list) {
+    const me = $("nick").value.trim() || "微風旅人";
+    const keep = $("to").value;
+    $("cnt").textContent = list.length;
+    $("ul").innerHTML = "";
+    $("to").innerHTML = '<option value="大家">大家</option>';
+    list.forEach((u) => {
+      const li = document.createElement("li");
+      li.style.color = u.color || "#0033aa";
+      li.textContent = `[${u.tag || "友"}] ${u.name}`;
+      li.onclick = () => {
+        $("to").value = u.name;
+        $("msg").focus();
+      };
+      $("ul").appendChild(li);
+      if (u.name !== me) {
+        const o = document.createElement("option");
+        o.value = o.textContent = u.name;
+        $("to").appendChild(o);
+      }
+    });
+    if ([...$("to").options].some((o) => o.value === keep)) $("to").value = keep;
+  }
 
-        function updateProgress(e) {
-            const { duration, currentTime } = e.srcElement;
-            if (isNaN(duration)) return;
-            const progressPercent = (currentTime / duration) * 100;
-rogressBar.style.width = ${progressPercent}%;
-const formatTime = (time) => {
-const minutes = Math.floor(time / 60);
-const seconds = Math.floor(time % 60);
-return ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')};
-};
-currentTimeEl.textContent = formatTime(currentTime);
-durationEl.textContent = formatTime(duration);
-}
-function setProgress(e) {
-const width = this.clientWidth;
-const clickX = e.offsetX;
-const duration = audio.duration;
-audio.currentTime = (clickX / width) * duration;
-}
-function buildPlaylist() {
-playlistEl.innerHTML = '';
-songs.forEach((song, index) => {
-const item = document.createElement('div');
-item.classList.add('playlist-item');
-if (index === currentSongIndex) item.classList.add('active');
-item.innerHTML = <span>${song.title} - <small style="color:#94a3b8">${song.artist}</small></span>;
-item.addEventListener('click', () => {
-currentSongIndex = index;
-loadSong(songs[currentSongIndex]);
-playSong();
-});
-playlistEl.appendChild(item);
-});
-}
-function updatePlaylistUI() {
-const items = document.querySelectorAll('.playlist-item');
-items.forEach((item, index) => {
-if (index === currentSongIndex) {
-item.classList.add('active');
-} else {
-item.classList.remove('active');
-}
-});
-}
-// 事件監聽
-playBtn.addEventListener('click', () => {
-const isPlaying = playerContainer.classList.contains('playing');
-if (isPlaying) {
-pauseSong();
-} else {
-playSong();
-}
-});
-prevBtn.addEventListener('click', prevSong);
-nextBtn.addEventListener('click', nextSong);
-audio.addEventListener('timeupdate', updateProgress);
-audio.addEventListener('ended', nextSong);
-progressContainer.addEventListener('click', setProgress);
-// 初始化
-buildPlaylist();
-loadSong(songs[currentSongIndex]);
+  function sendJoin() {
+    if (sock && sock.readyState === 1) {
+      sock.send(
+        JSON.stringify({
+          type: "join",
+          room,
+          name: $("nick").value.trim() || "微風旅人",
+          color: $("col").value
+        })
+      );
+    }
+  }
+
+  function goRoom(r) {
+    if (r === room) return;
+    room = r;
+    $("rTitle").textContent = `★☆ 星語微風閣 :: ${room} ☆★`;
+    $("log").innerHTML = "";
+    drawTabs();
+    sfxBeep(587, 0.09);
