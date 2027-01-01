@@ -151,21 +151,12 @@ wss.on("connection", (ws) => {
               type: "system",
               text: "站長驗證成功！可用指令：/topic 新公告內容、/kick 對方暱稱"
             });
-          } else {
-            sendJson(ws, { type: "system", text: "站長密碼錯誤。" });
           }
           return;
         }
 
         if (cmd === "/topic") {
-          if (!info.isAdmin) {
-            sendJson(ws, { type: "system", text: "請先輸入 /admin 密碼 驗證站長身分。" });
-            return;
-          }
-          if (!arg) {
-            sendJson(ws, { type: "system", text: "用法：/topic 新的跑馬燈公告文字" });
-            return;
-          }
+          if (!info.isAdmin || !arg) return;
           currentTopic = arg.slice(0, 120);
           broadcastAll({ type: "topic", topic: currentTopic });
           broadcastAll({
@@ -176,15 +167,7 @@ wss.on("connection", (ws) => {
         }
 
         if (cmd === "/kick") {
-          if (!info.isAdmin) {
-            sendJson(ws, { type: "system", text: "請先輸入 /admin 密碼 驗證站長身分。" });
-            return;
-          }
-          if (!arg) {
-            sendJson(ws, { type: "system", text: "用法：/kick 對方暱稱" });
-            return;
-          }
-          let found = false;
+          if (!info.isAdmin || !arg) return;
           for (const [peerWs, peerInfo] of clients.entries()) {
             if (peerInfo.name === arg && peerInfo.id !== info.id) {
               peerInfo.kicked = true;
@@ -193,11 +176,7 @@ wss.on("connection", (ws) => {
                 text: `你已被站長「${info.name}」請出聊天室。`
               });
               peerWs.close();
-              found = true;
             }
-          }
-          if (!found) {
-            sendJson(ws, { type: "system", text: `找不到暱稱為「${arg}」的在線網友。` });
           }
           return;
         }
