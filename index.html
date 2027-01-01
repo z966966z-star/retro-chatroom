@@ -4,7 +4,7 @@ const path = require("path");
 const { WebSocketServer } = require("ws");
 
 const PORT = process.env.PORT || 3000;
-const ROOMS = ["綜合哈啦一館", "夜貓聽歌房", "遊戲攻略區"];
+const ROOMS = ["綜合哈啦一館", "夜貓聽歌房", "北部人", "南部人", "中部人", "東部人"];
 
 const server = http.createServer((req, res) => {
   if (req.url === "/" || req.url.startsWith("/index.html")) {
@@ -60,7 +60,7 @@ wss.on("connection", (ws) => {
   const id = `u${seq++}`;
   const info = {
     id,
-    name: `無名訪客_${seq - 1}`,
+    name: `星光旅人_${seq - 1}`,
     color: "#0000cc",
     room: ROOMS[0]
   };
@@ -147,5 +147,5 @@ wss.on("connection", (ws) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`尋夢小棧 2006 聊天室已啟動：http://localhost:${PORT}`);
+  console.log(`星語微風閣 2006 聊天室已啟動：http://localhost:${PORT}`);
 });
