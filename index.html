@@ -1,151 +1,386 @@
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
-const { WebSocketServer } = require("ws");
-
-const PORT = process.env.PORT || 3000;
-const ROOMS = ["綜合哈啦一館", "夜貓聽歌房", "北部人", "南部人", "中部人", "東部人"];
-
-const server = http.createServer((req, res) => {
-  if (req.url === "/" || req.url.startsWith("/index.html")) {
-    const filePath = path.join(__dirname, "index.html");
-    fs.readFile(filePath, (err, content) => {
-      if (err) {
-        res.writeHead(500);
-        res.end("讀取 index.html 失敗");
-        return;
-      }
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(content);
-    });
-    return;
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>★☆ 星語微風閣 2006 懷舊聊天室 ☆★</title>
+<style>
+  * {
+    box-sizing: border-box;
+    font-family: "PMingLiU", "新細明體", "MingLiU", serif;
+    font-size: 13px;
   }
-  res.writeHead(404);
-  res.end("Not Found");
-});
-
-const wss = new WebSocketServer({ server });
-const clients = new Map();
-let seq = 1;
-
-function sendJson(ws, payload) {
-  if (ws.readyState === 1) {
-    ws.send(JSON.stringify(payload));
+  body {
+    margin: 0;
+    padding: 8px;
+    background-color: #003366;
+    background-image: radial-gradient(#004c99 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: #000000;
   }
-}
-
-function broadcastRoom(room, payload) {
-  for (const [ws, info] of clients.entries()) {
-    if (info.room === room) {
-      sendJson(ws, payload);
-    }
+  .window {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #d4d0c8;
+    border: 3px outset #ffffff;
+    padding: 4px;
   }
-}
-
-function broadcastRoomUsers(room) {
-  const users = [];
-  for (const info of clients.values()) {
-    if (info.room === room) {
-      users.push({ id: info.id, name: info.name, color: info.color, tag: "友" });
-    }
+  .titlebar {
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #ffffff;
+    font-weight: bold;
+    padding: 4px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
-  broadcastRoom(room, { type: "users", room, users });
-}
+  .toolbar {
+    margin-top: 4px;
+    background: #ece9d8;
+    border: 2px inset #808080;
+    padding: 4px 6px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .room-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+  }
+  .room-btn.active {
+    background: #316ac5;
+    color: #ffffff;
+    border-style: inset;
+    font-weight: bold;
+  }
+  .player {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    background: #1b2a38;
+    color: #7dff7d;
+    border: 2px inset #808080;
+    padding: 2px 6px;
+  }
+  .player select, .player button {
+    font-size: 12px;
+  }
+  .marquee-box {
+    background: #ffffcc;
+    border: 2px inset #808080;
+    margin-top: 4px;
+    padding: 3px 6px;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #990000;
+  }
+  .marquee-text {
+    display: inline-block;
+    padding-left: 100%;
+    animation: scroll-left 18s linear infinite;
+  }
+  @keyframes scroll-left {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+  .main {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+    height: 395px;
+  }
+  .chat-log {
+    flex: 1;
+    background: #f5f9ff;
+    border: 2px inset #808080;
+    padding: 8px;
+    overflow-y: auto;
+    line-height: 1.65;
+  }
+  .sidebar {
+    width: 205px;
+    background: #ece9d8;
+    border: 2px inset #808080;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-header {
+    background: #336699;
+    color: #ffffff;
+    padding: 4px 6px;
+    font-weight: bold;
+    text-align: center;
+  }
+  .user-list {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .user-list li {
+    padding: 3px 4px;
+    cursor: pointer;
+    border-bottom: 1px dotted #c0c0c0;
+  }
+  .user-list li:hover {
+    background: #316ac5;
+    color: #ffffff;
+  }
+  .controls {
+    background: #d4d0c8;
+    border: 2px outset #ffffff;
+    margin-top: 4px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  input[type="text"], select {
+    border: 2px inset #808080;
+    background: #ffffff;
+    padding: 2px 4px;
+    font-size: 13px;
+  }
+  button {
+    border: 2px outset #ffffff;
+    background: #d4d0c8;
+    padding: 2px 9px;
+    cursor: pointer;
+  }
+  button:active {
+    border-style: inset;
+  }
+  .msg-line {
+    margin-bottom: 3px;
+    word-break: break-all;
+  }
+  .sys {
+    color: #666666;
+    background: #eef2f7;
+    padding: 1px 4px;
+  }
+  .whisper {
+    background: #fff0f5;
+    border-left: 3px solid #cc3366;
+    padding-left: 5px;
+  }
+  .time {
+    color: #888888;
+    font-size: 12px;
+  }
+  .nick-link {
+    font-weight: bold;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .footer {
+    margin-top: 4px;
+    text-align: center;
+    color: #333333;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <span id="roomTitle">★☆ 星語微風閣 :: 綜合哈啦一館 ☆★</span>
+      <span><span id="modeBadge">[單機模式]</span> ｜ <span id="clock">00:00:00</span></span>
+    </div>
 
-function safeText(str, maxLen) {
-  return String(str || "").trim().slice(0, maxLen);
-}
+    <div class="toolbar">
+      <div class="room-tabs" id="roomTabs">
+        <span>切換房間：</span>
+      </div>
+      <div class="player">
+        <span>BGM：</span>
+        <select id="trackSelect">
+          <option value="0">雨夜玻璃窗 (八音盒)</option>
+          <option value="1">深夜網咖待機曲 (方波)</option>
+          <option value="2">夏夜海邊慢板 (三角波)</option>
+        </select>
+        <button type="button" id="bgmToggle">播放</button>
+        <label><input type="checkbox" id="sfxCheck" checked> 音效</label>
+      </div>
+    </div>
 
-wss.on("connection", (ws) => {
-  const id = `u${seq++}`;
-  const info = {
-    id,
-    name: `星光旅人_${seq - 1}`,
-    color: "#0000cc",
-    room: ROOMS[0]
+    <div class="marquee-box">
+      <div class="marquee-text">
+        【站長公告】歡迎光臨星語微風閣！支援多人 WebSocket 連線、六間主題與地區房切換、悄悄話嗶聲與標題閃動提醒，右上角還能打開復古合成背景音樂喔 ( ^_^ )y
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="chat-log" id="chatLog"></div>
+      <div class="sidebar">
+        <div class="sidebar-header">線上網友 (<span id="userCount">0</span>)</div>
+        <ul class="user-list" id="userList"></ul>
+      </div>
+    </div>
+
+    <form class="controls" id="chatForm">
+      <div class="row">
+        <label>暱稱：<input type="text" id="myNick" value="☆風中過客☆" size="12" maxlength="14"></label>
+        <label>對象：
+          <select id="targetSelect">
+            <option value="大家">大家</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="whisperCheck"> 悄悄話</label>
+        <label>動作：
+          <select id="actionSelect">
+            <option value="說">說</option>
+            <option value="微笑地對">微笑地對</option>
+            <option value="大喊">大喊</option>
+            <option value="戳了戳">戳了戳</option>
+            <option value="遞了杯珍奶給">遞了杯珍奶給</option>
+          </select>
+        </label>
+        <label>字色：
+          <select id="colorSelect">
+            <option value="#0000cc">深藍</option>
+            <option value="#cc0000">大紅</option>
+            <option value="#006600">墨綠</option>
+            <option value="#660099">紫羅蘭</option>
+            <option value="#cc6600">橘褐</option>
+            <option value="#000000">純黑</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <input type="text" id="msgInput" placeholder="輸入訊息後按 Enter 送出..." style="flex:1;" maxlength="200" autocomplete="off">
+        <button type="submit">送出發言</button>
+        <button type="button" id="clearBtn">清除畫面</button>
+      </div>
+      <div class="row">
+        <span>快速表情：</span>
+        <button type="button" class="emo">XD</button>
+        <button type="button" class="emo">Orz</button>
+        <button type="button" class="emo">(=^.^=)</button>
+        <button type="button" class="emo">T_T</button>
+        <button type="button" class="emo">881</button>
+        <button type="button" class="emo">安安</button>
+      </div>
+    </form>
+
+    <div class="footer">
+      Best viewed with Internet Explorer 6.0 at 1024x768 ｜ 啟動 server.js 自動升級多人即時連線
+    </div>
+  </div>
+
+<script>
+  const ROOMS = ["綜合哈啦一館", "夜貓聽歌房", "北部人", "南部人", "中部人", "東部人"];
+  const BASE_TITLE = "★☆ 星語微風閣 2006 懷舊聊天室 ☆★";
+
+  const chatLog = document.getElementById("chatLog");
+  const roomTabs = document.getElementById("roomTabs");
+  const roomTitle = document.getElementById("roomTitle");
+  const modeBadge = document.getElementById("modeBadge");
+  const userList = document.getElementById("userList");
+  const userCount = document.getElementById("userCount");
+  const targetSelect = document.getElementById("targetSelect");
+  const myNickInput = document.getElementById("myNick");
+  const actionSelect = document.getElementById("actionSelect");
+  const colorSelect = document.getElementById("colorSelect");
+  const whisperCheck = document.getElementById("whisperCheck");
+  const msgInput = document.getElementById("msgInput");
+  const clockEl = document.getElementById("clock");
+  const sfxCheck = document.getElementById("sfxCheck");
+  const trackSelect = document.getElementById("trackSelect");
+  const bgmToggle = document.getElementById("bgmToggle");
+
+  let currentRoom = ROOMS[0];
+  let ws = null;
+  let onlineMode = false;
+  let myId = "local-me";
+  let flashTimer = null;
+  let audioCtx = null;
+  let bgmTimer = null;
+  let bgmStep = 0;
+
+  const botsByRoom = {
+    "綜合哈啦一館": [
+      { name: "♂寂寞男孩♂", color: "#0055aa", tag: "男" },
+      { name: "°o.甜心草莓.o°", color: "#cc0066", tag: "女" },
+      { name: "[值班室長]小宇", color: "#990000", tag: "管" }
+    ],
+    "夜貓聽歌房": [
+      { name: "DJ_阿哲", color: "#660099", tag: "DJ" },
+      { name: "失眠的貓", color: "#006666", tag: "女" }
+    ],
+    "北部人": [
+      { name: "板橋夜未眠", color: "#0055aa", tag: "北" },
+      { name: "淡水看夕陽", color: "#cc0066", tag: "北" }
+    ],
+    "南部人": [
+      { name: "港都吹海風", color: "#cc6600", tag: "南" },
+      { name: "府城宵夜團", color: "#006633", tag: "南" }
+    ],
+    "中部人": [
+      { name: "一中街逛逛", color: "#660099", tag: "中" },
+      { name: "逢甲買雞排", color: "#990000", tag: "中" }
+    ],
+    "東部人": [
+      { name: "七星潭聽浪", color: "#006666", tag: "東" },
+      { name: "花東慢旅人", color: "#0055aa", tag: "東" }
+    ]
   };
-  clients.set(ws, info);
 
-  sendJson(ws, { type: "welcome", id, rooms: ROOMS });
+  const botLinesByRoom = {
+    "綜合哈啦一館": [
+      "安安，幾歲住哪？",
+      "有人有推薦的部落格背景音樂嗎？",
+      "剛剛即時通訊又斷線了 Orz"
+    ],
+    "夜貓聽歌房": [
+      "這首八音盒旋律好催眠喔 (=^.^=)",
+      "點播一首下雨天最適合聽的慢歌～",
+      "半夜戴耳機聽歌最有感覺了"
+    ],
+    "北部人": [
+      "安安，今天台北又飄毛毛雨了 Orz",
+      "等一下要去西門町晃晃嗎？"
+    ],
+    "南部人": [
+      "安安～晚上騎車吹風超舒服！",
+      "宵夜要吃鍋燒意麵還是鹹酥雞 XD"
+    ],
+    "中部人": [
+      "台中今晚天氣超好，有人在一中附近嗎？",
+      "剛買完一杯珍珠奶茶 (=^.^=)"
+    ],
+    "東部人": [
+      "晚上看星星超清楚的～",
+      "安安，花蓮台東的朋友都在嗎？"
+    ]
+  };
 
-  ws.on("message", (raw) => {
-    let data;
-    try {
-      data = JSON.parse(raw.toString());
-    } catch {
-      return;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
     }
-
-    if (data.type === "join") {
-      const oldRoom = info.room;
-      const nextRoom = ROOMS.includes(data.room) ? data.room : ROOMS[0];
-      const nextName = safeText(data.name, 14) || info.name;
-      const nextColor = /^#[0-9a-fA-F]{6}$/.test(data.color) ? data.color : "#0000cc";
-      const renamed = info.name !== nextName;
-
-      info.name = nextName;
-      info.color = nextColor;
-      info.room = nextRoom;
-
-      if (oldRoom !== nextRoom) {
-        broadcastRoom(oldRoom, {
-          type: "system",
-          text: `「${info.name}」已離開房間，前往 ${nextRoom}。`
-        });
-        broadcastRoomUsers(oldRoom);
-      }
-
-      broadcastRoomUsers(nextRoom);
-      broadcastRoom(nextRoom, {
-        type: "system",
-        text: oldRoom !== nextRoom || !renamed
-          ? `歡迎「${info.name}」進入 ${nextRoom}！`
-          : `「${info.name}」更新了暱稱。`
-      });
-      return;
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
     }
+    return audioCtx;
+  }
 
-    if (data.type === "chat") {
-      const text = safeText(data.text, 200);
-      if (!text) return;
-
-      const payload = {
-        type: "chat",
-        senderId: info.id,
-        sender: info.name,
-        senderColor: /^#[0-9a-fA-F]{6}$/.test(data.textColor) ? data.textColor : info.color,
-        target: safeText(data.target, 14) || "大家",
-        action: safeText(data.action, 10) || "說",
-        text,
-        textColor: /^#[0-9a-fA-F]{6}$/.test(data.textColor) ? data.textColor : "#0000cc",
-        isWhisper: Boolean(data.isWhisper && data.target && data.target !== "大家")
-      };
-
-      if (payload.isWhisper) {
-        for (const [peerWs, peerInfo] of clients.entries()) {
-          if (
-            peerInfo.room === info.room &&
-            (peerInfo.id === info.id || peerInfo.name === payload.target)
-          ) {
-            sendJson(peerWs, payload);
-          }
-        }
-      } else {
-        broadcastRoom(info.room, payload);
-      }
-    }
-  });
-
-  ws.on("close", () => {
-    clients.delete(ws);
-    broadcastRoomUsers(info.room);
-    broadcastRoom(info.room, {
-      type: "system",
-      text: `「${info.name}」已離線。`
-    });
-  });
-});
-
-server.listen(PORT, () => {
-  console.log(`星語微風閣 2006 聊天室已啟動：http://localhost:${PORT}`);
-});
+  function playTone(freq, duration, type = "sine", volume = 0.06, delay = 0) {
+    if (!sfxCheck.checked) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
