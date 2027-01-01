@@ -4,7 +4,10 @@ const path = require("path");
 const { WebSocketServer } = require("ws");
 
 const PORT = process.env.PORT || 3000;
+const ADMIN_PASS = process.env.ADMIN_PASS || "star2006";
 const ROOMS = ["綜合哈啦一館", "夜貓聽歌房", "北部人", "南部人", "中部人", "東部人"];
+let currentTopic =
+  "【站長公告】歡迎光臨星語微風閣！支援多人 WebSocket 連線、六間主題與地區房切換、悄悄話嗶聲與標題閃動提醒，右上角還能打開復古合成背景音樂喔 ( ^_^ )y";
 
 const server = http.createServer((req, res) => {
   if (req.url === "/" || req.url.startsWith("/index.html")) {
@@ -34,6 +37,12 @@ function sendJson(ws, payload) {
   }
 }
 
+function broadcastAll(payload) {
+  for (const ws of clients.keys()) {
+    sendJson(ws, payload);
+  }
+}
+
 function broadcastRoom(room, payload) {
   for (const [ws, info] of clients.entries()) {
     if (info.room === room) {
@@ -42,11 +51,27 @@ function broadcastRoom(room, payload) {
   }
 }
 
+function broadcastRoomCounts() {
+  const counts = {};
+  for (const r of ROOMS) counts[r] = 0;
+  for (const info of clients.values()) {
+    if (counts[info.room] !== undefined) {
+      counts[info.room]++;
+    }
+  }
+  broadcastAll({ type: "roomCounts", counts });
+}
+
 function broadcastRoomUsers(room) {
   const users = [];
   for (const info of clients.values()) {
     if (info.room === room) {
-      users.push({ id: info.id, name: info.name, color: info.color, tag: "友" });
+      users.push({
+        id: info.id,
+        name: info.name,
+        color: info.color,
+        tag: info.isAdmin ? "站長" : "友"
+      });
     }
   }
   broadcastRoom(room, { type: "users", room, users });
@@ -62,11 +87,14 @@ wss.on("connection", (ws) => {
     id,
     name: `星光旅人_${seq - 1}`,
     color: "#0000cc",
-    room: ROOMS[0]
+    room: ROOMS[0],
+    isAdmin: false,
+    kicked: false
   };
   clients.set(ws, info);
 
-  sendJson(ws, { type: "welcome", id, rooms: ROOMS });
+  sendJson(ws, { type: "welcome", id, rooms: ROOMS, topic: currentTopic });
+  broadcastRoomCounts();
 
   ws.on("message", (raw) => {
     let data;
@@ -96,6 +124,7 @@ wss.on("connection", (ws) => {
       }
 
       broadcastRoomUsers(nextRoom);
+      broadcastRoomCounts();
       broadcastRoom(nextRoom, {
         type: "system",
         text: oldRoom !== nextRoom || !renamed
@@ -108,6 +137,71 @@ wss.on("connection", (ws) => {
     if (data.type === "chat") {
       const text = safeText(data.text, 200);
       if (!text) return;
+
+      if (text.startsWith("/")) {
+        const spaceIdx = text.indexOf(" ");
+        const cmd = (spaceIdx === -1 ? text : text.slice(0, spaceIdx)).toLowerCase();
+        const arg = spaceIdx === -1 ? "" : text.slice(spaceIdx + 1).trim();
+
+        if (cmd === "/admin") {
+          if (arg === ADMIN_PASS) {
+            info.isAdmin = true;
+            broadcastRoomUsers(info.room);
+            sendJson(ws, {
+              type: "system",
+              text: "站長驗證成功！可用指令：/topic 新公告內容、/kick 對方暱稱"
+            });
+          } else {
+            sendJson(ws, { type: "system", text: "站長密碼錯誤。" });
+          }
+          return;
+        }
+
+        if (cmd === "/topic") {
+          if (!info.isAdmin) {
+            sendJson(ws, { type: "system", text: "請先輸入 /admin 密碼 驗證站長身分。" });
+            return;
+          }
+          if (!arg) {
+            sendJson(ws, { type: "system", text: "用法：/topic 新的跑馬燈公告文字" });
+            return;
+          }
+          currentTopic = arg.slice(0, 120);
+          broadcastAll({ type: "topic", topic: currentTopic });
+          broadcastAll({
+            type: "system",
+            text: `站長「${info.name}」更新了跑馬燈公告。`
+          });
+          return;
+        }
+
+        if (cmd === "/kick") {
+          if (!info.isAdmin) {
+            sendJson(ws, { type: "system", text: "請先輸入 /admin 密碼 驗證站長身分。" });
+            return;
+          }
+          if (!arg) {
+            sendJson(ws, { type: "system", text: "用法：/kick 對方暱稱" });
+            return;
+          }
+          let found = false;
+          for (const [peerWs, peerInfo] of clients.entries()) {
+            if (peerInfo.name === arg && peerInfo.id !== info.id) {
+              peerInfo.kicked = true;
+              sendJson(peerWs, {
+                type: "kicked",
+                text: `你已被站長「${info.name}」請出聊天室。`
+              });
+              peerWs.close();
+              found = true;
+            }
+          }
+          if (!found) {
+            sendJson(ws, { type: "system", text: `找不到暱稱為「${arg}」的在線網友。` });
+          }
+          return;
+        }
+      }
 
       const payload = {
         type: "chat",
@@ -139,9 +233,12 @@ wss.on("connection", (ws) => {
   ws.on("close", () => {
     clients.delete(ws);
     broadcastRoomUsers(info.room);
+    broadcastRoomCounts();
     broadcastRoom(info.room, {
       type: "system",
-      text: `「${info.name}」已離線。`
+      text: info.kicked
+        ? `「${info.name}」已被站長請出聊天室。`
+        : `「${info.name}」已離線。`
     });
   });
 });
