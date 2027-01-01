@@ -249,3 +249,96 @@
     $("log").innerHTML = "";
     drawTabs();
     sfxBeep(587, 0.09);
+
+  if (online) sendJoin();
+else sysLine(已切換到 ${room});
+}
+function dial() {
+if (!location.protocol.startsWith("http") || kicked) return;
+clearTimeout(retry);
+const proto = location.protocol === "https:" ? "wss:" : "ws:";
+const ws = new WebSocket(${proto}//${location.host});
+ws.onopen = () => {
+sock = ws;
+online = true;
+$("badge").textContent = "[多人連線中]";
+sendJoin();
+};
+ws.onmessage = (e) => {
+const d = JSON.parse(e.data);
+if (d.type === "welcome" && d.topic) $("mqTxt").textContent = d.topic;
+else if (d.type === "roomCounts") {
+counts = d.counts;
+drawTabs();
+} else if (d.type === "topic") $("mqTxt").textContent = d.topic;
+else if (d.type === "users") drawUsers(d.users);
+else if (d.type === "system") {
+sysLine(d.text);
+sfxBeep(523, 0.08);
+} else if (d.type === "kicked") {
+kicked = true;
+sysLine(d.text);
+} else if (d.type === "chat") chatLine(d);
+};
+ws.onclose = () => {
+online = false;
+if (kicked) {
+$("badge").textContent = "[已被請出]";
+return;
+}
+$("badge").textContent = "[3 秒後重連...]";
+retry = setTimeout(dial, 3000);
+};
+ws.onerror = () => ws.close();
+}
+$("frm").onsubmit = (e) => {
+e.preventDefault();
+const text = $("msg").value.trim();
+if (!text) return;
+$("msg").value = "";
+const target = $("to").value;
+const isWhisper = $("wh").checked && target !== "大家";
+if (online && sock && sock.readyState === 1) {
+sock.send(
+JSON.stringify({
+type: "chat",
+target,
+action: $("act").value,
+text,
+textColor: $("col").value,
+isWhisper
+})
+);
+} else {
+chatLine({
+sender: $("nick").value.trim() || "微風旅人",
+senderColor: $("col").value,
+target,
+action: $("act").value,
+text,
+textColor: $("col").value,
+isWhisper
+});
+}
+};
+$("nick").onchange = () => {
+if (online) sendJoin();
+};
+$("clr").onclick = () => {
+$("log").innerHTML = "";
+sysLine("畫面已清除");
+};
+document.querySelectorAll(".em").forEach((b) => {
+b.onclick = () => {
+$("msg").value += " " + b.textContent;
+$("msg").focus();
+};
+});
+drawTabs();
+drawUsers([{ name: $("nick").value, color: $("col").value, tag: "你" }]);
+sysLine("歡迎來到星語微風閣！");
+dial();
+
+
+
+<FollowUp>
