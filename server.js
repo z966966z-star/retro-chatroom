@@ -146,6 +146,6 @@ wss.on("connection", (ws) => {
   });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
   console.log(`星語微風閣 2006 聊天室已啟動：http://localhost:${PORT}`);
 });
