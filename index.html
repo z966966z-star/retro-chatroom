@@ -1,227 +1,224 @@
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
-const { WebSocketServer } = require("ws");
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>星語微風閣</title>
+<style>
+  *{box-sizing:border-box;font-family:"PMingLiU",serif;font-size:13px}
+  body{margin:0;padding:8px;background:#003366;color:#000}
+  .win{max-width:960px;margin:auto;background:#d4d0c8;border:3px outset #fff;padding:4px}
+  .bar{background:#000080;color:#fff;font-weight:bold;padding:4px 8px;display:flex;justify-content:space-between}
+  .top,.ctl{margin-top:4px;background:#ece9d8;border:2px inset #808080;padding:5px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .act{background:#316ac5;color:#fff;font-weight:bold}
+  .mq{background:#ffffcc;border:2px inset #808080;margin-top:4px;padding:3px 6px;overflow:hidden;white-space:nowrap;color:#900}
+  #mqTxt{display:inline-block;padding-left:100%;animation:mv 18s linear infinite}
+  @keyframes mv{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  .mid{display:flex;gap:4px;margin-top:4px;height:390px}
+  #log{flex:1;background:#f5f9ff;border:2px inset #808080;padding:8px;overflow-y:auto;line-height:1.6}
+  .side{width:205px;background:#ece9d8;border:2px inset #808080;overflow-y:auto;padding:4px}
+  .side h4{margin:0 0 4px;background:#336699;color:#fff;padding:4px;text-align:center}
+  #ul{list-style:none;margin:0;padding:0}
+  #ul li{padding:3px;border-bottom:1px dotted #aaa;cursor:pointer}
+  .sys{color:#555;background:#eef2f7;padding:1px 4px}
+  .wh{background:#fff0f5;border-left:3px solid #c36;padding-left:4px}
+  button{border:2px outset #fff;background:#d4d0c8;padding:2px 8px;cursor:pointer}
+  input,select{border:2px inset #808080;background:#fff;padding:2px 4px}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar"><span id="rTitle">星語微風閣 :: 綜合哈啦一館</span><span><span id="badge">[單機模式]</span> | <span id="clk">00:00:00</span></span></div>
+  <div class="top">
+    <div id="tabs"></div>
+    <select id="trk"><option value="0">八音盒</option><option value="1">方波曲</option><option value="2">三角波</option></select>
+    <button type="button" id="bgmBtn">播放</button>
+    <label><input type="checkbox" id="sfx" checked>音效</label>
+  </div>
+  <div class="mq"><div id="mqTxt">歡迎光臨星語微風閣！</div></div>
+  <div class="mid">
+    <div id="log"></div>
+    <div class="side"><h4>線上網友 (<span id="cnt">0</span>)</h4><ul id="ul"></ul></div>
+  </div>
+  <form class="ctl" id="frm">
+    <input id="nick" value="微風旅人" size="10" maxlength="14">
+    <select id="to"><option value="大家">大家</option></select>
+    <label><input type="checkbox" id="wh">悄悄話</label>
+    <select id="act"><option>說</option><option>笑著對</option><option>大喊</option><option>遞茶給</option></select>
+    <select id="col"><option value="#0000cc">藍</option><option value="#cc0000">紅</option><option value="#006600">綠</option><option value="#660099">紫</option><option value="#000000">黑</option></select>
+    <input id="msg" placeholder="輸入訊息後按 Enter 送出..." style="flex:1;min-width:160px" maxlength="200" autocomplete="off">
+    <button type="submit">送出</button>
+    <button type="button" id="clr">清除</button>
+    <button type="button" class="em">XD</button>
+    <button type="button" class="em">Orz</button>
+    <button type="button" class="em">安安</button>
+  </form>
+</div>
+<script>
+  const ROOMS = ["綜合哈啦一館", "夜貓聽歌房", "北部人", "南部人", "中部人", "東部人"];
+  const $ = (id) => document.getElementById(id);
+  const baseTitle = document.title;
+  let room = ROOMS[0], sock = null, online = false, counts = {}, retry = null, kicked = false;
+  let flash = null, ac = null, bgm = null, step = 0;
 
-const PORT = process.env.PORT || 3000;
-const ADMIN_PASS = process.env.ADMIN_PASS || "star2006";
-const ROOMS = ["綜合哈啦一館", "夜貓聽歌房", "北部人", "南部人", "中部人", "東部人"];
-let currentTopic =
-  "【站長公告】歡迎光臨星語微風閣！支援多人 WebSocket 連線、六間主題與地區房切換、悄悄話嗶聲與標題閃動提醒，右上角還能打開復古合成背景音樂喔 ( ^_^ )y";
+  const tm = () => new Date().toTimeString().slice(0, 8);
+  setInterval(() => { $("clk").textContent = tm(); }, 1000);
+  $("clk").textContent = tm();
 
-const server = http.createServer((req, res) => {
-  if (req.url === "/" || req.url.startsWith("/index.html")) {
-    const filePath = path.join(__dirname, "index.html");
-    fs.readFile(filePath, (err, content) => {
-      if (err) {
-        res.writeHead(500);
-        res.end("讀取 index.html 失敗");
-        return;
-      }
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(content);
+  const ctx = () => (ac = ac || new (window.AudioContext || window.webkitAudioContext)());
+  function beep(f, d, t = "triangle") {
+    if (!$("sfx").checked) return;
+    const c = ctx(), o = c.createOscillator(), g = c.createGain();
+    o.type = t; o.frequency.value = f;
+    g.gain.setValueAtTime(0.04, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + d);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + d);
+  }
+
+  const seqs = [
+    ["sine", 340, [523, 659, 784, 659, 587, 698, 880, 698]],
+    ["square", 240, [330, 392, 440, 392, 294, 262, 294, 330]],
+    ["triangle", 400, [392, 494, 587, 659, 587, 494, 440, 392]]
+  ];
+  function stopBgm() { clearInterval(bgm); bgm = null; $("bgmBtn").textContent = "播放"; }
+  function playBgm() {
+    stopBgm();
+    const [tp, ms, arr] = seqs[Number($("trk").value)] || seqs[0];
+    $("bgmBtn").textContent = "停止";
+    bgm = setInterval(() => beep(arr[step++ % arr.length], ms / 1000, tp), ms);
+  }
+  $("bgmBtn").onclick = () => (bgm ? stopBgm() : playBgm());
+  $("trk").onchange = () => { if (bgm) playBgm(); };
+
+  function alertTab(txt) {
+    if (flash) return;
+    let on = false;
+    flash = setInterval(() => { document.title = (on = !on) ? txt : baseTitle; }, 650);
+  }
+  onfocus = () => { clearInterval(flash); flash = null; document.title = baseTitle; };
+
+  function sysLine(t) {
+    const d = document.createElement("div");
+    d.className = "sys";
+    d.textContent = `[系統 ${tm()}] ${t}`;
+    $("log").appendChild(d);
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+
+  function chatLine(m) {
+    const d = document.createElement("div");
+    if (m.isWhisper) d.className = "wh";
+    const s = document.createElement("b");
+    s.style.color = m.senderColor || "#00c";
+    s.textContent = m.sender;
+    s.style.cursor = "pointer";
+    s.onclick = () => { $("to").value = m.sender; $("msg").focus(); };
+    const body = document.createElement("span");
+    body.style.color = m.textColor || "#000";
+    body.textContent = m.text;
+    d.append(`[${tm()}] `, s, m.isWhisper ? ` 悄悄${m.action} ${m.target}：` : ` ${m.action} ${m.target}：`, body);
+    $("log").appendChild(d);
+    $("log").scrollTop = $("log").scrollHeight;
+    const me = $("nick").value.trim() || "微風旅人";
+    if (m.isWhisper && m.sender !== me) { beep(920, 0.14, "square"); alertTab("新悄悄話"); }
+    else if (document.hidden && m.sender !== me) alertTab("有新訊息");
+  }
+
+  function drawTabs() {
+    $("tabs").innerHTML = "";
+    ROOMS.forEach((r) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = r === room ? "act" : "";
+      b.textContent = `${r} (${counts[r] || 0})`;
+      b.onclick = () => goRoom(r);
+      $("tabs").appendChild(b);
     });
-    return;
   }
-  res.writeHead(404);
-  res.end("Not Found");
-});
 
-const wss = new WebSocketServer({ server });
-const clients = new Map();
-let seq = 1;
-
-function sendJson(ws, payload) {
-  if (ws.readyState === 1) {
-    ws.send(JSON.stringify(payload));
+  function drawUsers(list) {
+    const me = $("nick").value.trim() || "微風旅人";
+    const keep = $("to").value;
+    $("cnt").textContent = list.length;
+    $("ul").innerHTML = "";
+    $("to").innerHTML = '<option value="大家">大家</option>';
+    list.forEach((u) => {
+      const li = document.createElement("li");
+      li.style.color = u.color || "#00c";
+      li.textContent = `[${u.tag || "友"}] ${u.name}`;
+      li.onclick = () => { $("to").value = u.name; $("msg").focus(); };
+      $("ul").appendChild(li);
+      if (u.name !== me) {
+        const o = document.createElement("option");
+        o.value = o.textContent = u.name;
+        $("to").appendChild(o);
+      }
+    });
+    if ([...$("to").options].some((o) => o.value === keep)) $("to").value = keep;
   }
-}
 
-function broadcastAll(payload) {
-  for (const ws of clients.keys()) {
-    sendJson(ws, payload);
-  }
-}
-
-function broadcastRoom(room, payload) {
-  for (const [ws, info] of clients.entries()) {
-    if (info.room === room) {
-      sendJson(ws, payload);
+  function sendJoin() {
+    if (sock && sock.readyState === 1) {
+      sock.send(JSON.stringify({ type: "join", room, name: $("nick").value.trim() || "微風旅人", color: $("col").value }));
     }
   }
-}
 
-function broadcastRoomCounts() {
-  const counts = {};
-  for (const r of ROOMS) counts[r] = 0;
-  for (const info of clients.values()) {
-    if (counts[info.room] !== undefined) {
-      counts[info.room]++;
-    }
+  function goRoom(r) {
+    if (r === room) return;
+    room = r;
+    $("rTitle").textContent = `星語微風閣 :: ${room}`;
+    $("log").innerHTML = "";
+    drawTabs();
+    beep(587, 0.09);
+    if (online) sendJoin();
+    else sysLine(`已切換到 ${room}`);
   }
-  broadcastAll({ type: "roomCounts", counts });
-}
 
-function broadcastRoomUsers(room) {
-  const users = [];
-  for (const info of clients.values()) {
-    if (info.room === room) {
-      users.push({
-        id: info.id,
-        name: info.name,
-        color: info.color,
-        tag: info.isAdmin ? "站長" : "友"
-      });
-    }
+  function dial() {
+    if (!location.protocol.startsWith("http") || kicked) return;
+    clearTimeout(retry);
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    const ws = new WebSocket(`${proto}//${location.host}`);
+    ws.onopen = () => { sock = ws; online = true; $("badge").textContent = "[多人連線中]"; sendJoin(); };
+    ws.onmessage = (e) => {
+      const d = JSON.parse(e.data);
+      if (d.type === "welcome" && d.topic) $("mqTxt").textContent = d.topic;
+      else if (d.type === "roomCounts") { counts = d.counts; drawTabs(); }
+      else if (d.type === "topic") $("mqTxt").textContent = d.topic;
+      else if (d.type === "users") drawUsers(d.users);
+      else if (d.type === "system") { sysLine(d.text); beep(523, 0.08); }
+      else if (d.type === "kicked") { kicked = true; sysLine(d.text); }
+      else if (d.type === "chat") chatLine(d);
+    };
+    ws.onclose = () => {
+      online = false;
+      if (kicked) { $("badge").textContent = "[已被請出]"; return; }
+      $("badge").textContent = "[3 秒後重連...]";
+      retry = setTimeout(dial, 3000);
+    };
+    ws.onerror = () => ws.close();
   }
-  broadcastRoom(room, { type: "users", room, users });
-}
 
-function safeText(str, maxLen) {
-  return String(str || "").trim().slice(0, maxLen);
-}
-
-wss.on("connection", (ws) => {
-  const id = `u${seq++}`;
-  const info = {
-    id,
-    name: `星光旅人_${seq - 1}`,
-    color: "#0000cc",
-    room: ROOMS[0],
-    isAdmin: false,
-    kicked: false
+  $("frm").onsubmit = (e) => {
+    e.preventDefault();
+    const text = $("msg").value.trim();
+    if (!text) return;
+    $("msg").value = "";
+    const target = $("to").value;
+    const isWhisper = $("wh").checked && target !== "大家";
+    if (online && sock && sock.readyState === 1) {
+      sock.send(JSON.stringify({ type: "chat", target, action: $("act").value, text, textColor: $("col").value, isWhisper }));
+    } else {
+      chatLine({ sender: $("nick").value.trim() || "微風旅人", senderColor: $("col").value, target, action: $("act").value, text, textColor: $("col").value, isWhisper });
+    }
   };
-  clients.set(ws, info);
+  $("nick").onchange = () => { if (online) sendJoin(); };
+  $("clr").onclick = () => { $("log").innerHTML = ""; sysLine("畫面已清除"); };
+  document.querySelectorAll(".em").forEach((b) => { b.onclick = () => { $("msg").value += " " + b.textContent; $("msg").focus(); }; });
 
-  sendJson(ws, { type: "welcome", id, rooms: ROOMS, topic: currentTopic });
-  broadcastRoomCounts();
-
-  ws.on("message", (raw) => {
-    let data;
-    try {
-      data = JSON.parse(raw.toString());
-    } catch {
-      return;
-    }
-
-    if (data.type === "join") {
-      const oldRoom = info.room;
-      const nextRoom = ROOMS.includes(data.room) ? data.room : ROOMS[0];
-      const nextName = safeText(data.name, 14) || info.name;
-      const nextColor = /^#[0-9a-fA-F]{6}$/.test(data.color) ? data.color : "#0000cc";
-      const renamed = info.name !== nextName;
-
-      info.name = nextName;
-      info.color = nextColor;
-      info.room = nextRoom;
-
-      if (oldRoom !== nextRoom) {
-        broadcastRoom(oldRoom, {
-          type: "system",
-          text: `「${info.name}」已離開房間，前往 ${nextRoom}。`
-        });
-        broadcastRoomUsers(oldRoom);
-      }
-
-      broadcastRoomUsers(nextRoom);
-      broadcastRoomCounts();
-      broadcastRoom(nextRoom, {
-        type: "system",
-        text: oldRoom !== nextRoom || !renamed
-          ? `歡迎「${info.name}」進入 ${nextRoom}！`
-          : `「${info.name}」更新了暱稱。`
-      });
-      return;
-    }
-
-    if (data.type === "chat") {
-      const text = safeText(data.text, 200);
-      if (!text) return;
-
-      if (text.startsWith("/")) {
-        const spaceIdx = text.indexOf(" ");
-        const cmd = (spaceIdx === -1 ? text : text.slice(0, spaceIdx)).toLowerCase();
-        const arg = spaceIdx === -1 ? "" : text.slice(spaceIdx + 1).trim();
-
-        if (cmd === "/admin") {
-          if (arg === ADMIN_PASS) {
-            info.isAdmin = true;
-            broadcastRoomUsers(info.room);
-            sendJson(ws, {
-              type: "system",
-              text: "站長驗證成功！可用指令：/topic 新公告內容、/kick 對方暱稱"
-            });
-          }
-          return;
-        }
-
-        if (cmd === "/topic") {
-          if (!info.isAdmin || !arg) return;
-          currentTopic = arg.slice(0, 120);
-          broadcastAll({ type: "topic", topic: currentTopic });
-          broadcastAll({
-            type: "system",
-            text: `站長「${info.name}」更新了跑馬燈公告。`
-          });
-          return;
-        }
-
-        if (cmd === "/kick") {
-          if (!info.isAdmin || !arg) return;
-          for (const [peerWs, peerInfo] of clients.entries()) {
-            if (peerInfo.name === arg && peerInfo.id !== info.id) {
-              peerInfo.kicked = true;
-              sendJson(peerWs, {
-                type: "kicked",
-                text: `你已被站長「${info.name}」請出聊天室。`
-              });
-              peerWs.close();
-            }
-          }
-          return;
-        }
-      }
-
-      const payload = {
-        type: "chat",
-        senderId: info.id,
-        sender: info.name,
-        senderColor: /^#[0-9a-fA-F]{6}$/.test(data.textColor) ? data.textColor : info.color,
-        target: safeText(data.target, 14) || "大家",
-        action: safeText(data.action, 10) || "說",
-        text,
-        textColor: /^#[0-9a-fA-F]{6}$/.test(data.textColor) ? data.textColor : "#0000cc",
-        isWhisper: Boolean(data.isWhisper && data.target && data.target !== "大家")
-      };
-
-      if (payload.isWhisper) {
-        for (const [peerWs, peerInfo] of clients.entries()) {
-          if (
-            peerInfo.room === info.room &&
-            (peerInfo.id === info.id || peerInfo.name === payload.target)
-          ) {
-            sendJson(peerWs, payload);
-          }
-        }
-      } else {
-        broadcastRoom(info.room, payload);
-      }
-    }
-  });
-
-  ws.on("close", () => {
-    clients.delete(ws);
-    broadcastRoomUsers(info.room);
-    broadcastRoomCounts();
-    broadcastRoom(info.room, {
-      type: "system",
-      text: info.kicked
-        ? `「${info.name}」已被站長請出聊天室。`
-        : `「${info.name}」已離線。`
-    });
-  });
-});
-
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`星語微風閣 2006 聊天室已啟動：http://localhost:${PORT}`);
-});
+  drawTabs();
+  drawUsers([{ name: $("nick").value, color: $("col").value, tag: "你" }]);
+  sysLine("歡迎來到星語微風閣！");
+  dial();
+</script>
+</body>
+</html>
